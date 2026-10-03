@@ -23,6 +23,19 @@ env -u HF_TOKEN bash scripts/launch_orca_review.sh
 
 Local processing stays lightweight; CPU rendering runs on HF Jobs. Code belongs in local Git/private GitHub, weights and datasets in HF model/dataset repos, and media/caches in a private HF bucket. The private code repository is `YUGOROU/optimal-chopsticks`; HF model/dataset names will be discussed when needed. The `env -u HF_TOKEN` prefix avoids the harness inference-only credential overriding the stored Hugging Face CLI write credential; it does not change saved authentication.
 
+## MyoHand candidate review
+
+MyoHand is being evaluated as a human anatomical base; the embodiment switch is not yet decided. The review compares bone/skin appearance, rigid contact primitives and an overlay across three diagnostic poses, with a kinematic flexion GIF.
+
+```sh
+env -u HF_TOKEN bash scripts/launch_myohand_review.sh
+# After downloading the outputs:
+open artifacts/stage1/myohand-contact/index.html
+```
+
+The contact skin is simplified capsule/ellipsoid geometry, not deformable tissue. Diagnostic poses are not grasp validations.
+
 - [Research design](docs/physical-optimal-chopsticks-design.md)
+- [MyoHand candidate findings and review](docs/myohand-review.md)
 - [Stage 1 implementation and pending review](docs/stage1-implementation.md)
 - [Current handoff](CURRENT.md)

@@ -75,6 +75,8 @@ food manipulation
 
 ### Hand
 
+> **段階1レビューによる再検討中:** ORCA の接触形状確認を受け、ユーザー提案の simulation-only human hand と MyoHand を比較調査している。MyoHand 可視化は承認済みだが、embodiment の切り替えは未確定。以下は当初の選定であり、比較レビュー後に更新する。詳細: [MyoHand review](myohand-review.md)。
+
 **ORCA Hand v2 Right**
 
 ORCA Hand を初期実験の固定 embodiment とする。

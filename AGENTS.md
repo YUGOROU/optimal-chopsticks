@@ -5,6 +5,8 @@
 - Lightweight tests: `python3 -m unittest discover -s tests -v`
 - Static geometry review: `python3 main.py`, then open `artifacts/stage1/geometry.html`
 - Remote ORCA diagnostic: `env -u HF_TOKEN bash scripts/launch_orca_review.sh`
+- Remote MyoHand comparison: `env -u HF_TOKEN bash scripts/launch_myohand_review.sh`; mirror outputs under `artifacts/stage1/myohand-contact/`.
+- ORCA → MyoHand switch is pending human visual review. MyoHand diagnostic poses/GIF are kinematic, not physically validated grasps.
 - Harness `HF_TOKEN` is Pi-Harness (inference-only); saved CLI auth is Hugging Face CLI (write). For storage/Jobs use `env -u HF_TOKEN hf ...`; do not print token values or change saved auth.
 
 ## Research workflow
