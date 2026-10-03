@@ -2,7 +2,7 @@
 
 ## Purpose and decision status
 
-After inspecting ORCA's contact geometry, the user proposed a simulation-only human hand rather than a robot constrained by hardware/motor cost. MyoHand visualization was approved as a comparison step. **Replacing ORCA, changing actuation, or authoring new skin/contact geometry has not yet been approved.**
+After inspecting ORCA's contact geometry, the user proposed a simulation-only human hand rather than a robot constrained by hardware/motor cost. Following MyoHand visualization, the user **approved its skeleton as the base and independent reconstruction of surface/contact geometry**. The diagnostic scripts still preserve the original model; the derived hand is not yet implemented. Actuation and personalized fitting details remain undecided.
 
 The objective remains chopstick morphology search, not hand morphology optimization. Baseline A stays 180 mm / 6 mm / 4.5 mm / linear taper.
 
@@ -73,8 +73,12 @@ First diagnostic Job `6ac086c9fbc85ba682377322` completed on CPU Basic in 61 sec
 
 Canonical review bundle: `hf://buckets/YUGOROU/chopstick-artifacts/reviews/myohand-contact-33551689acb10351/`. All 42 review files were downloaded to the ignored local mirror. Heavy rendering was performed remotely only. Eight lightweight tests pass (geometry and mocked pinned asset downloads/cache behavior).
 
-## Next human decisions
+## Human revision 002 — anatomical base and custom surface
 
-1. Does MyoHand provide a better skeletal/joint base than ORCA for this experiment?
-2. Are the primitive finger/palm contact surfaces sufficient for a first holding test, or should finger pads/palm/web-space be authored before proceeding?
-3. If selected, should initial actuation use bounded joint control rather than the full muscle model? This changes the meaning of effort and requires a design update.
+The user accepts the skeletal base but identifies missing continuous palm/dorsal coverage, crude nails, thickness proportions and odd bending. Reconstruct surface/contact detail independently. Their left/right hands are proposed as personal reference; capture, calibration and private data storage are pending agreement. See [Personal hand reconstruction](personal-hand-reconstruction.md).
+
+Next decisions:
+
+1. Agree the first small reference capture, side used for the task, and private dataset handling.
+2. Review surface draft and rig separately; do not attribute all bending artifacts to anatomical joint errors.
+3. Agree bounded joint control vs muscle actuation and the meaning of effort before physical holding tests.

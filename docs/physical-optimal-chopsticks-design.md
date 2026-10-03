@@ -1,13 +1,13 @@
 # Physical-Optimal Chopsticks 設計書
 
-**状態:** 初期実験仕様固定  
+**状態:** 段階1実装中・人間レビューによる embodiment 更新  
 **目的:** 人間型ハンドを用いた物理シミュレーション上で、食品の把持・搬送性能を最大化する箸形状を探索する。
 
 ---
 
 ## 1. 研究目的
 
-本研究では、人間の手の形状・関節配置・可動域に近いロボットハンドをシミュレーション上の代理身体として用い、食品操作に適した箸形状を探索する。
+本研究では、人間の手の形状・関節配置・可動域を近似する simulation-only hand を代理身体として用い、食品操作に適した箸形状を探索する。
 
 最終的な目的は、ロボット専用のツール形状を作ることではなく、
 
@@ -75,26 +75,24 @@ food manipulation
 
 ### Hand
 
-> **段階1レビューによる再検討中:** ORCA の接触形状確認を受け、ユーザー提案の simulation-only human hand と MyoHand を比較調査している。MyoHand 可視化は承認済みだが、embodiment の切り替えは未確定。以下は当初の選定であり、比較レビュー後に更新する。詳細: [MyoHand review](myohand-review.md)。
+**MyoHand 骨格 + 独自の外皮・接触形状**
 
-**ORCA Hand v2 Right**
+段階1の人間レビューにより、ORCA から MyoHand の骨格・関節構造を土台とする simulation-only hand へ方針を変更する。ロボットとしての製造・モータ配置コストは研究対象外とするが、無限の力・速度や非物理的な接触は許さない。
 
-ORCA Hand を初期実験の固定 embodiment とする。
+- MyoHand の解剖学的な関節構造を土台として採用
+- 掌・手の甲・指腹・親指基部・爪を含む外形と接触形状を独自に再構成
+- ユーザーの左右の手を個人用の外形・運動 reference とする案を検討中（撮影・保存条件は未確定）
+- 写真だけでは骨内部の関節軸や皮膚の硬さ・摩擦を GT としない
+- 駆動方式、接触離散化、可動域の個人適合は相談して確定
+- 手モデルをレビュー・固定してから箸形状を比較し、hand morphology を箸と同時に最適化しない
 
-理由:
-
-- 5指
-- 人間に近い hand proportion / joint layout
-- 公開 MJCF / URDF
-- MuJoCo ベースの `orca_sim`
-- Gymnasium 環境が既に存在
-- task-specific environment を追加しやすい
+当初の ORCA モデルと既存 MyoHand 接触形状は比較用に保存する。モデル更新はまだ実装されていない。詳細: [MyoHand review](myohand-review.md) / [Personal hand reconstruction](personal-hand-reconstruction.md)。
 
 ### Wrist / Arm
 
 初期実験では実在ロボットアームを追加しない。
 
-ORCA Hand の root に、
+採用 hand の root に、
 
 **6-DoF kinematic wrist/root**
 
@@ -132,7 +130,7 @@ release into target bowl
 
 episode 開始時点で、
 
-- ORCA Hand は箸を既に保持している
+- 採用 hand は箸を既に保持している
 - holding pose は固定
 - food object は source plate 上に存在
 - target bowl の位置は既知
@@ -322,8 +320,8 @@ search range からランダムに生成した形状。
 ### Observation
 
 ```text
-ORCA joint positions
-ORCA joint velocities
+hand joint positions
+hand joint velocities
 
 wrist/root pose
 wrist/root velocity
@@ -342,7 +340,7 @@ chopstick geometry parameters θ
 ### Action
 
 ```text
-ORCA actuator commands
+hand actuator commands (駆動方式は未確定)
 +
 6-DoF wrist/root command
 ```
@@ -470,7 +468,7 @@ next θ
 ```text
 1. parameterized chopstick generator を実装
 
-2. ORCA ChopstickRelocationEnv を実装
+2. human-hand ChopstickRelocationEnv を実装
 
 3. geometry randomization 下で
    morphology-conditioned PPO を学習
@@ -552,7 +550,7 @@ Optimized geometry
 
 以下が確認できれば simulation experiment として成立とする。
 
-1. ORCA Hand が固定 holding pose から複数食品形状を箸で把持・搬送できる
+1. 採用 human-hand model が固定 holding pose から複数食品形状を箸で把持・搬送できる
 2. morphology-conditioned policy が複数 chopstick geometry に対応できる
 3. geometry によって task performance に再現可能な差が出る
 4. shape optimizer が random search ではない一貫した候補を発見する
@@ -589,7 +587,7 @@ Optimized geometry
 ```text
 MuJoCo
 +
-ORCA Hand v2 Right
+MyoHand skeleton + custom surface/contact model
 +
 6-DoF kinematic wrist
 +

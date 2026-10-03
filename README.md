@@ -25,7 +25,7 @@ Local processing stays lightweight; CPU rendering runs on HF Jobs. Code belongs 
 
 ## MyoHand candidate review
 
-MyoHand is being evaluated as a human anatomical base; the embodiment switch is not yet decided. The review compares bone/skin appearance, rigid contact primitives and an overlay across three diagnostic poses, with a kinematic flexion GIF.
+MyoHand's skeleton has been selected as the anatomical base, with independent surface/contact reconstruction planned; the derived hand is not implemented yet. The review compares bone/skin appearance, rigid contact primitives and an overlay across three diagnostic poses, with a kinematic flexion GIF.
 
 ```sh
 env -u HF_TOKEN bash scripts/launch_myohand_review.sh
@@ -36,6 +36,7 @@ open artifacts/stage1/myohand-contact/index.html
 The contact skin is simplified capsule/ellipsoid geometry, not deformable tissue. Diagnostic poses are not grasp validations.
 
 - [Research design](docs/physical-optimal-chopsticks-design.md)
-- [MyoHand candidate findings and review](docs/myohand-review.md)
+- [MyoHand findings and review](docs/myohand-review.md)
+- [Personal hand reconstruction and capture proposal](docs/personal-hand-reconstruction.md)
 - [Stage 1 implementation and pending review](docs/stage1-implementation.md)
 - [Current handoff](CURRENT.md)
