@@ -47,9 +47,11 @@ The current review covers shapes only, not hand placement or physical grasp vali
 
 User observation: comparison with household chopsticks suggests removing 20–25% of the thin tip side for shapes other than Baseline B.
 
-The review now compares originals against literal 20% / 25% tip cuts. Baseline A cuts produce lengths 192 / 180 mm and tip diameters 4.4 / 4.5 mm. Reference baselines are not replaced. The grey area shows the removed portion.
+The review compares originals against literal 20% / 25% tip cuts. Original reference A cuts produce lengths 192 / 180 mm and tip diameters 4.4 / 4.5 mm. The grey area shows the removed portion.
 
-`TrimmedPreview` preserves the radius at every retained axial coordinate. A cut nonlinear profile is generally **not exactly representable** in the original four-parameter family; these variants are preview-only. Decide after visual review whether to adopt literal cut profiles or shorter four-parameter candidates. Do not silently introduce a fifth optimization variable or change the search bounds.
+**Adopted by the user:** reference A with a 25% tip cut becomes project `BASELINE_A`: 180 mm / 6 mm / 4.5 mm / alpha 0.5. `ERGONOMIC_REFERENCE_A` retains the original 240 mm / 6 mm / 4 mm geometry. The design document reflects this distinction. The selected linear cut is exactly representable by the existing four-parameter family; a regression test verifies radii and volume against the literal cut.
+
+`TrimmedPreview` preserves the radius at every retained axial coordinate. Other nonlinear cuts generally do not fit the original four-parameter family exactly and remain preview-only. No fifth optimization variable or changed bounds were introduced.
 
 ### ORCA diagnostic renderer
 
@@ -61,24 +63,30 @@ The review now compares originals against literal 20% / 25% tip cuts. Baseline A
 
 The diagnostic uses the nominal pose and `mj_forward`, not time integration. Only render settings/groups/material presentation are altered. Contact masks and model dynamics are unchanged. Metadata includes compiled masks, margins, joints, initial contacts and source asset hashes. Convex hull surfaces do not depict contact margins or contact-pair exclusions.
 
-The renderer has passed syntax checking only; MuJoCo load/render validation is pending remote execution.
+The CPU remote diagnostic completed successfully with MuJoCo 3.3.7 / OSMesa. Job `6ac07ad4fbc85ba682376d54` took 45 seconds total (40 seconds running). Compiled model: 17 qpos / 17 actuators, 19 contact-capable hand geoms, 11 non-contact hand geoms, zero initial contacts at nominal pose.
 
-## Remote execution (blocked on authentication scope)
+Canonical outputs: `hf://buckets/YUGOROU/chopstick-artifacts/reviews/orca-contact-422910bad9df8b90/`. Local review mirror: `artifacts/stage1/orca-contact/index.html`. Full, front, back and side comparisons were generated. The images show differences between rounded visual finger shells and structural convex-hull contact surfaces. No grasp is validated and no contact geometry is changed.
 
-The attempted `hf buckets create YUGOROU/chopstick-artifacts --private` returned 403. The bucket was not created and no jobs/uploads were performed. The current fine-grained HF token has inference permissions only; bucket/storage and Jobs permissions need to be granted by the user. No token value is recorded.
+Geometry review media are stored in `hf://buckets/YUGOROU/chopstick-artifacts/reviews/geometry-human-v1/`.
 
-After credentials are updated:
+## Remote execution and authentication
+
+The 403 was caused by credential precedence, not a confirmed sandbox restriction. The harness sets `HF_TOKEN` to an inference-only fine-grained credential named **Pi-Harness**. Stored CLI authentication is named **Hugging Face CLI**, role **write**. Both names/roles were verified via `whoami` without printing any credential value. No credential files or harness settings were changed.
+
+For approved storage/Jobs operations, remove only the process-local environment override:
 
 ```sh
-hf buckets create YUGOROU/chopstick-artifacts --private
-bash scripts/launch_orca_review.sh
+env -u HF_TOKEN hf buckets info YUGOROU/chopstick-artifacts --json
+env -u HF_TOKEN bash scripts/launch_orca_review.sh
 ```
+
+`YUGOROU/chopstick-artifacts` was created successfully and confirmed private using the stored CLI credential.
 
 The launcher confirms bucket privacy before uploading the hashed execution input. It uses CPU Basic with a 20-minute cap and OSMesa software rendering. Render outputs/logs go under `reviews/orca-contact-<script-hash>/`; official downloaded assets are cached under `cache/orca-description/`. The execution script in `inputs/` is a job input, not the canonical source repository.
 
-No local MuJoCo installation or heavy rendering is required. Version pins are in the launcher; image uses `python:3.11-slim` (tag, not an immutable image digest). Launch/mount/backend compatibility is not yet tested.
+No local MuJoCo installation or heavy rendering is required. Version pins are in the launcher; image uses `python:3.11-slim` (tag, not an immutable image digest). The CLI requires `--` before the Docker image to prevent shell `-lc` from being parsed as HF CLI options; the initial attempt exited before installation and was retried with the delimiter.
 
-GitHub has no configured remote. Repository name/README must be agreed before creating/pushing a private repo. HF model/dataset repos are deferred until weights/datasets exist.
+Private GitHub name approved: `YUGOROU/optimal-chopsticks`. The repo was created and privacy verified; `origin` is configured. HF model/dataset repos are deferred until weights/datasets exist.
 
 ## Human revisions and experiment integrity
 

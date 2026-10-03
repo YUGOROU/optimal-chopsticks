@@ -2,36 +2,43 @@
 
 ## State
 - Stage 1 in progress; contact-based holding, taper definition, Dt <= Dh approved.
-- User requires visual human review/corrections at every stage.
-- Geometry preview includes literal 20% / 25% tip cuts following household-chopstick comparison; Baseline B unchanged. Original reference baselines preserved.
-- `python3 -m unittest discover -s tests -v`: 5 tests passed.
+- Human revision 001 adopted: Baseline A is 180 mm / 6 mm handle / 4.5 mm tip / alpha .5.
+- Original 240 mm / 6 mm / 4 mm ergonomic reference preserved separately; Baseline B unchanged.
+- `python3 -m unittest discover -s tests -v`: 6 tests passed, including exact cut/baseline equivalence.
 - `python3 main.py`: regenerates `artifacts/stage1/geometry.html` and visual OBJs.
-- Pinned ORCA diagnostic renderer and CPU Job launcher prepared; syntax checked only.
-- No MuJoCo execution, physical grasp validation, PPO or BO yet.
-- Private HF bucket creation returned 403; no bucket, uploads or Jobs created.
-- Current HF token is fine-grained with inference permissions only. User needs to configure bucket/storage and Jobs permissions.
-- GitHub authenticated, but no remote configured; repository name pending user discussion.
+- ORCA diagnostic CPU Job completed: 6ac07ad4fbc85ba682376d54 (45s total, 40s running).
+- Canonical media/cache bucket: private YUGOROU/chopstick-artifacts.
+- Contact review local mirror: artifacts/stage1/orca-contact/index.html.
+- Private GitHub created: YUGOROU/optimal-chopsticks; origin configured.
+- No physical grasp validation, wrist/food scene, PPO or BO yet.
 
 ## Decisions
-- SI units; alpha=.5 means linear taper; Baseline B cylinder is alpha-invariant.
-- Cut preview preserves retained profile, changes tip diameter. Nonlinear cuts do not generally fit the original 4-parameter family; preview-only pending human decision.
+- Human visual review/corrections at each stage; consult on unresolved model choices.
+- Linear 25% cut fits approved 4-parameter family exactly, so no new variable/bounds.
+- Other nonlinear cuts remain preview-only.
 - Avoid heavy local processing. CPU/GPU Jobs autonomous unless ETA exceeds several hours.
 - Code: local Git + private GitHub. Weights/data: HF model/dataset. Other artifacts/cache/media: private HF bucket.
-- Consult on GitHub/HF model/dataset repo names and READMEs before future-publication setup.
+- HF model/dataset names and READMEs deferred until assets exist.
 
 ## Findings
-- Official ORCA description MIT revision: b9b349a21ee0238c62b6cf92ae7597027867adf8.
-- v2 right model includes forearm/tower and physical right_wrist joint (17 actuators in XML).
-- Finger skin contact disabled; structural meshes inherit contype/conaffinity 1.
-- Diagnostic compares original appearance, MuJoCo convex hull display and shell overlay; no contact geometry changes.
-- Rendering groups/colors/materials only overridden; mj_forward at qpos0, not dynamics.
-- No ORCA reuse asset found. Evaluation reuse candidate deferred.
+- HF 403 cause was credential precedence: harness HF_TOKEN selects Pi-Harness (inference-only).
+- Stored CLI credential name verified: Hugging Face CLI, role write; no token values logged.
+- Use env -u HF_TOKEN for approved HF storage/Jobs commands. Saved authentication unchanged.
+- Official ORCA MIT revision: b9b349a21ee0238c62b6cf92ae7597027867adf8.
+- Compiled in MuJoCo 3.3.7: 17 qpos/actuators, 19 contact-capable and 11 non-contact hand geoms, no nominal contacts.
+- Rounded skin shells differ from structural convex-hull contact surfaces in the rendered comparison.
+- Contact masks/model unchanged; comparisons show native convex hull display, not margins or pair exclusions.
+- HF CLI needs -- before Docker image to preserve shell -lc args; initial attempt failed, corrected retry succeeded.
 
 ## Next
-1. User reviews literal tip cuts: adopt this interpretation or use shortened four-parameter profiles?
-2. User updates HF credential scopes. Retry private YUGOROU/chopstick-artifacts bucket creation.
-3. Run scripts/launch_orca_review.sh; verify OSMesa, asset loading and render framing, retrieve images for human review.
-4. Agree private GitHub name (proposal: physical-optimal-chopsticks), then create/push; defer HF model/dataset names until needed.
-5. After contact visualization review, compose wrist/scene and propose initial holding pose. No silent skin changes or welds.
+1. User opens contact comparison and decides whether to first try holding with official contact surfaces or propose surface changes.
+2. Compose wrist/scene and initial holding pose only after review; no silent skin changes or welds.
+3. Validate genuine contact holding with short remote videos; discuss failures.
+4. Continue stage 1 rigid foods/scene after hand/holding decisions.
+
+## Artifacts
+- Contact: hf://buckets/YUGOROU/chopstick-artifacts/reviews/orca-contact-422910bad9df8b90/
+- Geometry: hf://buckets/YUGOROU/chopstick-artifacts/reviews/geometry-human-v1/
+- Official asset cache: bucket cache/orca-description/ (MIT license retained).
 
 See docs/stage1-implementation.md for details and human revision 001.

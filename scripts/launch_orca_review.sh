@@ -16,7 +16,7 @@ hf cp scripts/render_orca_review.py "hf://buckets/$BUCKET/inputs/$RUN/render_orc
 hf jobs run --detach --name "$RUN" --flavor cpu-basic --timeout 20m \
   --volume "hf://buckets/$BUCKET:/storage:rw" \
   --env "RUN=$RUN" --env MUJOCO_GL=osmesa \
-  python:3.11-slim bash -lc '
+  -- python:3.11-slim bash -lc '
 set -euo pipefail
 apt-get update -qq
 apt-get install -y --no-install-recommends libosmesa6 libgl1 >/dev/null

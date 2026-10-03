@@ -267,15 +267,18 @@ Taper alpha
 
 最低限、以下を比較する。
 
-### Baseline A — Human ergonomic reference
+### Baseline A — Human-reviewed project baseline
 
 ```text
-Length:          240 mm
+Length:          180 mm
 Handle diameter: 6 mm
-Tip diameter:    4 mm
+Tip diameter:    4.5 mm
+Taper alpha:    0.5 (linear)
 ```
 
-過去の人間工学研究を参考にした baseline。
+段階1の可視化レビューで、元の240 mm・柄径6 mm・先端径4 mmの直線テーパーから先端側25%を切り落とした形状を採用。自宅の実際の箸との比較に基づく人間の修正であり、この180 mm形状を人間工学研究で検証済みとは主張しない。
+
+**Original ergonomic reference A**（240 mm / 6 mm / 4 mm）は比較用に保持し、採用 baseline と区別して保存・評価する。直線テーパーの切断なので、採用形状は元の4パラメータ族で厳密に表現でき、探索変数や範囲は増やさない。
 
 ### Baseline B — SIGGRAPH 2022 reference
 
@@ -513,7 +516,8 @@ shape search に使用しなかった固定 test conditions を用いる。
 最低限、
 
 ```text
-Human ergonomic baseline
+Human-reviewed project baseline (180 mm)
+Original ergonomic reference (240 mm)
 SIGGRAPH 2022 baseline
 Random geometry
 Optimized geometry

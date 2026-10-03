@@ -68,7 +68,10 @@ class Geometry:
                         "".join(f"f {a+1} {b+1} {c+1}\n" for a,b,c in faces))
 
 
-BASELINE_A = Geometry()
+ERGONOMIC_REFERENCE_A = Geometry()
+# Human revision 001: literal 25% tip cut of the linear reference taper.
+# A linear cut fits the original four-parameter family exactly.
+BASELINE_A = Geometry(.180, .006, .0045, .5)
 # Geometry reference only: not a reproduction of the published controller.
 BASELINE_B = Geometry(.260, .008, .008, .5)
 
@@ -125,10 +128,11 @@ def _polygon(g):
 
 def write_review(directory: Path):
     directory.mkdir(parents=True, exist_ok=True)
-    originals = [("Baseline A (reference unchanged)", BASELINE_A),
+    originals = [("Original ergonomic reference A (240 mm; retained for comparison)", ERGONOMIC_REFERENCE_A),
                  ("Baseline B (reference unchanged)", BASELINE_B)]
     originals += [(f"A / alpha={a}", Geometry(alpha=a)) for a in (0., .25, .75, 1.)]
-    rows = []
+    BASELINE_A.write_obj(directory / "baseline_a_human_v1.obj")
+    rows = [f'<h2>Adopted Baseline A — human revision 001</h2><p>25% tip cut of original linear reference: L=180 mm / Dh=6 mm / Dt=4.5 mm / alpha=0.5</p><svg viewBox="0 0 620 80" width="620" height="80"><polygon points="{_polygon(ERGONOMIC_REFERENCE_A)}" fill="#ddd"/><polygon points="{_polygon(BASELINE_A)}" fill="#a66c36"/><text x="40" y="72">Selected by human visual review; grey = removed tip</text></svg>']
     for i, (label, original) in enumerate(originals):
         variants = [("Original", original)]
         if original != BASELINE_B:
@@ -138,4 +142,4 @@ def write_review(directory: Path):
             g.write_obj(directory / f"rod_{i}_{j}.obj")
             ghost = f'<polygon points="{_polygon(original)}" fill="#ddd"/>' if j else ''
             rows.append(f'<h3>{variant}</h3><p>L={g.length*1000:g} mm / Dh={g.handle_diameter*1000:g} mm / Dt={g.tip_diameter*1000:.3f} mm; volume={g.volume()*1e6:.3f} cm³</p><svg viewBox="0 0 620 80" width="620" height="80"><line x1="40" y1="40" x2="600" y2="40" stroke="#ddd"/>{ghost}<polygon points="{_polygon(g)}" fill="#a66c36"/><text x="40" y="72">handle → tip; same scale in both axes; grey = removed tip</text></svg>')
-    (directory / "geometry.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Chopstick geometry review</title><style>body{font:16px sans-serif;max-width:850px;margin:32px auto}svg{max-width:100%;height:auto}h2{margin-top:48px}h3{margin-bottom:4px}</style><h1>Stage 1 — human revision 001</h1><p>Based on comparison with household chopsticks: preview a literal cut of the final 20% / 25%. Cutting changes tip diameter; it does not rescale the original taper. Nonlinear cut profiles are preview-only pending a decision about the four-parameter family. Original baselines remain unchanged. No contact/grasp validation yet.</p>' + ''.join(rows) + '</html>')
+    (directory / "geometry.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>Chopstick geometry review</title><style>body{font:16px sans-serif;max-width:850px;margin:32px auto}svg{max-width:100%;height:auto}h2{margin-top:48px}h3{margin-bottom:4px}</style><h1>Stage 1 — human revision 001 adopted</h1><p>The 25% tip cut of reference A is now the project baseline. The original 240 mm ergonomic reference and Baseline B remain comparison references. Other nonlinear cut profiles remain preview-only. No contact/grasp validation yet.</p>' + ''.join(rows) + '</html>')
