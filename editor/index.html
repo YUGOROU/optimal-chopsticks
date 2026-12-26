@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chopstick Pose Editor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    {"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Chopstick Pose Editor</h1>
+      <p>MyoHand contact model + explicit OBJ world transforms</p>
+    </div>
+    <span class="badge">LOCAL · CONCEPT ONLY</span>
+  </header>
+  <main>
+    <section id="viewport" aria-label="3D pose viewport">
+      <div id="loading">Loading pinned MyoHand model…</div>
+      <div class="viewport-toolbar">
+        <div class="button-row" aria-label="Object selection">
+          <button data-select="pair" class="active">Pair</button>
+          <button data-select="A">Chopstick A</button>
+          <button data-select="B">Chopstick B</button>
+        </div>
+        <div class="button-row" aria-label="Transform mode">
+          <button data-mode="translate" class="active">Move (G)</button>
+          <button data-mode="rotate">Rotate (R)</button>
+          <button id="space-button" title="Toggle world/local gizmo space">World</button>
+        </div>
+        <div class="button-row">
+          <button id="view-button">Frame view</button>
+          <button data-toggle="contact" class="active">Contact</button>
+          <button data-toggle="skeleton" class="active">Skeleton</button>
+          <button data-toggle="tips" class="active">Tips</button>
+        </div>
+      </div>
+      <div class="viewport-help">Drag: orbit · Right-drag: pan · Wheel: zoom · Double-click OBJ: select · Esc: pair</div>
+      <div class="axis-legend"><span class="x">X red</span><span class="y">Y green</span><span class="z">Z blue</span> · units: mm</div>
+    </section>
+    <aside>
+      <section>
+        <h2>1 · OBJ source</h2>
+        <label for="obj-select">Shape</label>
+        <select id="obj-select"></select>
+        <p id="obj-hash" class="muted small"></p>
+      </section>
+      <section>
+        <h2>2 · OBJ transform</h2>
+        <p id="selection-label" class="muted">Pair selected — use the gizmo to move/rotate both around their center.</p>
+        <div class="vector-label">Position (mm, world)</div>
+        <div class="vector-inputs">
+          <label>X <input id="pos-x" type="number" step="1"></label>
+          <label>Y <input id="pos-y" type="number" step="1"></label>
+          <label>Z <input id="pos-z" type="number" step="1"></label>
+        </div>
+        <div class="vector-label">Orientation (degrees, world XYZ)</div>
+        <div class="vector-inputs">
+          <label>X <input id="rot-x" type="number" step="1"></label>
+          <label>Y <input id="rot-y" type="number" step="1"></label>
+          <label>Z <input id="rot-z" type="number" step="1"></label>
+        </div>
+        <p class="muted small">Numeric fields edit one OBJ. Pair mode uses the gizmo. Export stores position + quaternion, not Euler angles.</p>
+      </section>
+      <section>
+        <h2>3 · MyoHand joints</h2>
+        <div class="button-row wrap">
+          <button id="preset-nominal">Nominal</button>
+          <button id="preset-authored">Authored 0.5</button>
+          <button id="preset-flexed">Flexed</button>
+        </div>
+        <div id="joints"></div>
+      </section>
+      <section>
+        <h2>4 · Turntable render</h2>
+        <div class="settings-grid">
+          <label>Frames <input id="frames" type="number" min="1" max="3600" value="120"></label>
+          <label>FPS <input id="fps" type="number" min="1" max="120" value="30"></label>
+          <label>Width <input id="width" type="number" min="16" max="4096" step="2" value="800"></label>
+          <label>Height <input id="height" type="number" min="16" max="4096" step="2" value="800"></label>
+          <label class="wide">Camera distance (m; blank = auto) <input id="camera-distance" type="number" min="0.01" max="10" step="0.01"></label>
+        </div>
+      </section>
+      <section>
+        <h2>5 · Save / export</h2>
+        <div class="button-row wrap">
+          <button id="download-scene">Scene JSON</button>
+          <button id="import-button">Import JSON</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <button id="reset-scene">Reset initial</button>
+        </div>
+        <button id="export-bundle" class="primary">Export cloud CPU bundle (.zip)</button>
+        <p class="muted small">The ZIP contains scene.json, OBJ, renderer, job.env and run.sh. Nothing uploads or starts a billable job until you review it and run <code>bash run.sh</code>.</p>
+        <div id="export-status" role="status"></div>
+      </section>
+      <footer>
+        <strong>Not a validated grasp.</strong> This editor is kinematic and performs no contact or penetration solve. It displays MyoHand’s rigid contact primitives and body-center skeleton, not continuous biological skin or raw STL meshes. Final videos retain the concept-only disclaimer.
+      </footer>
+    </aside>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
